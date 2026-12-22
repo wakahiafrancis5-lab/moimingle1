@@ -1,0 +1,10 @@
+{% extends "profile/wizard_base.html" %}
+{% block title %}Your basics · MoiMingle{% endblock %}
+{% block step %}
+<h1>Let's set up your profile 💫</h1>
+<p class="muted">Just three things to start. Everything else can wait.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "profile/_basics_fields.html" %}
+  <button class="btn btn-primary btn-block btn-lg">Continue →</button>
+</form>
+{% endblock %}

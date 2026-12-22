@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ p.first_name }} · Chat · MoiMingle{% endblock %}
+{% block content %}
+<main class="chatwrap">
+<div class="chatbox glass" id="chat" data-uid="{{ o.id }}" data-me="{{ user.id }}">
+  <header class="chead">
+    <a class="cback" href="{% url 'inbox' %}" aria-label="Back">←</a>
+    <a class="cwho" href="{% url 'user_profile' o.id %}">
+      <span class="avwrap">{% include "profile/_avatar.html" with p=p size="md" %}<i class="pdot {% if online %}on{% endif %}" id="pDot"></i></span>
+      <span><b>{{ p.first_name }}</b><small id="pStatus" data-last="{{ last_seen }}" {% if online %}data-online="1"{% endif %}>{% if online %}Online{% else %}{{ last_seen }}{% endif %}</small></span>
+    </a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'user_profile' o.id %}">Profile</a>
+  </header>
+  <div class="offline-bar">Reconnecting…</div>
+  <div class="msgs" id="msgs" data-lastday="{% with lm=msgs|last %}{% if lm %}{{ lm.created_at|date:'Y-m-d' }}{% endif %}{% endwith %}">
+    {% if more %}<button class="more" id="moreBtn">Load earlier messages</button>{% endif %}
+    {% for m in msgs %}
+      {% ifchanged m.created_at|date:"Y-m-d" %}<div class="dsep">{% if m.created_at|date:"Y-m-d" == today|date:"Y-m-d" %}Today{% else %}{{ m.created_at|date:"Y-m-d" }}{% endif %}</div>{% endifchanged %}
+      <div class="bub {% if m.sender_id == user.id %}me{% else %}them{% endif %}" data-id="{{ m.id }}" data-day="{{ m.created_at|date:'Y-m-d' }}">
+        <div class="btxt">{{ m.body }}</div>
+        <div class="bmeta"><span>{{ m.created_at|time:"H:i" }}</span>{% if m.sender_id == user.id %}<i class="tick {% if m.read_at %}read{% endif %}">{% if m.read_at %}✓✓{% else %}✓{% endif %}</i>{% endif %}</div>
+      </div>
+    {% endfor %}
+    {% if not msgs %}<div class="ice" id="ice"><div class="big">💞</div><p><b>You matched with {{ p.first_name }}!</b><br><span class="muted">Break the ice:</span></p>
+      <button class="ice-chip" data-t="Hey {{ p.first_name }}! Your profile caught my eye 😊">Hey! Your profile caught my eye 😊</button>
+      <button class="ice-chip" data-t="What's your favourite spot on campus?">What's your favourite spot on campus? 🌳</button>
+      <button class="ice-chip" data-t="Coffee or a study date? ☕📚">Coffee or a study date? ☕📚</button></div>{% endif %}
+    <div class="bub them typingb" id="typing" hidden><div class="btxt"><span class="dots"><i></i><i></i><i></i></span></div></div>
+  </div>
+  <div class="emojis" id="emojis" hidden>{% for e in "😊😂😍🥰😘😉🤗😎🥺🙈💕💖🔥✨🎉👍🙏🌹☕📚" %}<button type="button">{{ e }}</button>{% endfor %}</div>
+  <footer class="composer">
+    <button type="button" class="ebtn" id="emojiBtn" aria-label="Emoji">😊</button>
+    <textarea id="msgInput" rows="1" maxlength="1000" placeholder="Message {{ p.first_name }}…" autocomplete="off"></textarea>
+    <button type="button" class="sbtn" id="sendBtn" aria-label="Send">➤</button>
+  </footer>
+</div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/chat.js' %}"></script>{% endblock %}

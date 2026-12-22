@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Messages · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap disc">
+  <div class="disc-head"><div><h1>Your <span class="script">messages</span> 💬</h1><p class="muted"><a href="{% url 'matches' %}">All matches</a></p></div></div>
+  {% if fresh %}
+  <h3 class="sec2">New matches</h3>
+  <div class="strip">{% for c in fresh %}
+    <a class="fm" href="{% url 'chat' c.o.id %}" data-uid="{{ c.o.id }}"><span class="avwrap">{% include "profile/_avatar.html" with p=c.p size="lg" %}<i class="pdot {% if c.online %}on{% endif %}"></i></span><small>{{ c.p.first_name }}</small></a>
+  {% endfor %}</div>
+  {% endif %}
+  {% if convs %}
+  <div class="convs glass">
+    {% for c in convs %}
+    <a class="conv {% if c.unread %}unread{% endif %}" href="{% url 'chat' c.o.id %}" data-uid="{{ c.o.id }}">
+      <span class="avwrap">{% include "profile/_avatar.html" with p=c.p size="md" %}<i class="pdot {% if c.online %}on{% endif %}"></i></span>
+      <span class="ctext"><b>{{ c.p.first_name }}</b><small class="cprev">{% if c.mine %}You: {% endif %}{{ c.last.body|truncatechars:60 }}</small></span>
+      <span class="cmeta"><small class="ctime">{{ c.last.created_at|timesince }} ago</small><i class="cnt cunread" {% if not c.unread %}hidden{% endif %}>{{ c.unread }}</i></span>
+    </a>
+    {% endfor %}
+  </div>
+  {% elif not fresh %}
+  <div class="glass pad center empty-state"><div class="big">💬</div><h3>No conversations yet</h3><p class="muted">Match with someone to start chatting.</p><a class="btn btn-primary" href="{% url 'discover' %}">Go to Discover</a></div>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script>
+(function(){
+  function dots(ids){document.querySelectorAll('[data-uid]').forEach(function(el){var d=el.querySelector('.pdot');if(d)d.classList.toggle('on',ids.indexOf(+el.dataset.uid)>=0);});}
+  var online=[].map.call(document.querySelectorAll('.pdot.on'),function(d){return +d.closest('[data-uid]').dataset.uid;});
+  Live.on('online_list',function(e){online=e.ids.slice();dots(online);});
+  Live.on('presence',function(e){var i=online.indexOf(e.user);if(e.online&&i<0)online.push(e.user);if(!e.online&&i>=0)online.splice(i,1);dots(online);});
+  Live.on('message',function(e){
+    var other=e.from===Live.ME?e.to:e.from,row=document.querySelector('.conv[data-uid="'+other+'"]');
+    if(!row){location.reload();return;}
+    row.querySelector('.cprev').textContent=(e.from===Live.ME?'You: ':'')+(e.body.length>60?e.body.slice(0,60)+'…':e.body);
+    row.querySelector('.ctime').textContent='just now';
+    if(e.from!==Live.ME){var u=row.querySelector('.cunread');u.textContent=(+u.textContent||0)+1;u.hidden=false;row.classList.add('unread');}
+    row.parentNode.insertBefore(row,row.parentNode.firstChild);});
+})();
+</script>{% endblock %}

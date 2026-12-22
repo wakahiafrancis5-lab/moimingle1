@@ -1,0 +1,20 @@
+<div class="photo-grid">
+{% for ph in photos %}
+  <div class="pcard {% if ph.is_primary %}main{% endif %}">
+    <img src="{{ ph.image.url }}" alt="">
+    {% if ph.is_primary %}<span class="badge">★ Main</span>{% endif %}
+    <div class="pact">
+      {% if not ph.is_primary %}<form method="post" action="{% url 'photo_primary' ph.pk %}">{% csrf_token %}{% if wizard %}<input type="hidden" name="wizard" value="1">{% endif %}<button class="mini">★ Make main</button></form>{% endif %}
+      <form method="post" action="{% url 'photo_delete' ph.pk %}">{% csrf_token %}{% if wizard %}<input type="hidden" name="wizard" value="1">{% endif %}<button class="mini danger">🗑</button></form>
+    </div>
+  </div>
+{% endfor %}
+{% if photos|length < max %}
+  <form class="pcard add" method="post" action="{% url 'photo_upload' %}" enctype="multipart/form-data" id="uploadForm">{% csrf_token %}
+    {% if wizard %}<input type="hidden" name="wizard" value="1">{% endif %}
+    <label for="photoInput"><span class="plus">＋</span>Add photo</label>
+    <input type="file" id="photoInput" name="photos" accept="image/*" multiple hidden>
+  </form>
+{% endif %}
+</div>
+<p class="muted small">{{ photos|length }}/{{ max }} photos · JPG or PNG · your first photo is your main one</p>

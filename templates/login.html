@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}{% load static %}
+{% block title %}Log in · MoiMingle{% endblock %}
+{% block quote %}Welcome back{% endblock %}
+{% block quote_sub %}Someone might be waiting to say hi.{% endblock %}
+{% block card %}
+<h1>Log in</h1>
+<p class="muted">Use your admission number and password.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="err box">{{ form.non_field_errors }}</div>{% endif %}
+  {% for f in form %}
+    <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+  <button class="btn btn-primary btn-block btn-lg">Log in ♥</button>
+</form>
+<p class="muted center">New here? <a href="{% url 'register' %}">Create an account</a></p>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Matches · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap disc">
+  <div class="disc-head"><div><h1>Your <span class="script">matches</span> 💞</h1><p class="muted">{{ matches|length }} mutual like{{ matches|length|pluralize }}</p></div></div>
+  {% if matches %}
+  <div class="ggrid">
+    {% for m in matches %}
+    <div class="rcard">
+      <a class="rphoto {% if not m.cover %}nophoto{% endif %}" href="{% url 'user_profile' m.o.id %}" {% if m.cover %}style="background-image:url('{{ m.cover }}')"{% endif %}>{% if not m.cover %}<span>{{ m.p.initial }}</span>{% endif %}
+        <div class="ginfo"><b>{{ m.p.first_name }}, {{ m.p.age }}</b><small>Matched {{ m.created_at|timesince }} ago</small></div></a>
+      <div class="ract">
+        <a class="btn btn-primary btn-sm" href="{% url 'chat' m.o.id %}">💬 Say hello</a>
+        <form method="post" action="{% url 'unmatch' m.o.id %}" onsubmit="return confirm('Unmatch {{ m.p.first_name }}?')">{% csrf_token %}<button class="mini2" title="Unmatch">✕</button></form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass pad center empty-state"><div class="big">💞</div><h3>No matches yet</h3><p class="muted">When you and someone else like each other, you'll see them here.</p><a class="btn btn-primary" href="{% url 'discover' %}">Start discovering</a></div>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/discover.js' %}"></script>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<main class="auth">
+  <div class="auth-photo" style="background-image:url('{% block photo %}{% static 'img/couple2.jpg' %}{% endblock %}')">
+    <div class="auth-quote"><span class="script">{% block quote %}Love is in the air{% endblock %}</span><p>{% block quote_sub %}Meet students who get your campus life.{% endblock %}</p></div>
+  </div>
+  <div class="auth-card glass">{% block card %}{% endblock %}</div>
+</main>
+{% endblock %}

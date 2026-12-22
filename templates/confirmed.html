@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}{% load static %}
+{% block title %}Verified · MoiMingle{% endblock %}
+{% block photo %}{% static 'img/couple1.jpg' %}{% endblock %}
+{% block quote %}Welcome, student!{% endblock %}
+{% block card %}
+<div class="stepper"><span class="done">1 Verify</span><span class="on">2 Confirmed</span><span>3 Password</span></div>
+<div class="confirm">
+  <div class="check">✓</div>
+  <h1>You're verified!</h1>
+  <p class="muted">We have confirmed that <b>{{ adm }}</b> is a Moi University student{% if rec and rec.full_name and not rec.is_admin %}, {{ rec.full_name }}{% endif %}. Let's secure your account.</p>
+  <a class="btn btn-primary btn-block btn-lg" href="{% url 'set_password' %}">Continue to set password →</a>
+</div>
+{% endblock %}

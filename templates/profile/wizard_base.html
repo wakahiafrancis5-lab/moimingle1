@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="wrap wide"><div class="glass pad">
+  <div class="stepper"><span class="{% if step == 1 %}on{% else %}done{% endif %}">1 The basics</span><span class="{% if step == 2 %}on{% elif step > 2 %}done{% endif %}">2 About you</span><span class="{% if step == 3 %}on{% endif %}">3 Photos</span></div>
+  {% block step %}{% endblock %}
+</div></main>
+{% endblock %}

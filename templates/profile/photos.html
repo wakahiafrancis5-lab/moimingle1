@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}My photos · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap wide"><div class="glass pad">
+  <h1>My photos</h1>
+  {% include "profile/_photos_manager.html" %}
+  <div class="actions"><a class="btn btn-ghost" href="{% url 'profile' %}">← Back to profile</a></div>
+</div></main>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/profile.js' %}"></script>{% endblock %}

@@ -1,0 +1,54 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MoiMingle · Love on campus{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'css/discover.css' %}">
+<link rel="stylesheet" href="{% static 'css/social.css' %}">
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<link rel="stylesheet" href="{% static 'css/notify.css' %}">
+<link rel="stylesheet" href="{% static 'css/panel.css' %}">
+<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body{% if user.is_authenticated %} data-auth="1" data-uid="{{ user.id }}"{% endif %}>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<header class="nav">
+  <a class="logo" href="{% url 'landing' %}"><span class="logo-heart">♥</span> Moi<b>Mingle</b></a>
+  <nav class="nav-links">
+    {% if user.is_authenticated %}
+      <a class="nl" href="{% url 'home' %}">Home</a>
+      <a class="nl" href="{% url 'discover' %}">Discover</a>
+      <a class="nl" href="{% url 'likes' %}">Likes<i class="cnt js-likesbadge" {% if not likes_pending %}hidden{% endif %}>{{ likes_pending }}</i></a>
+      <a class="nl" href="{% url 'inbox' %}">Messages<i class="cnt js-msgbadge" {% if not unread_msgs %}hidden{% endif %}>{{ unread_msgs }}</i></a>
+      <a class="nl" href="{% url 'matches' %}">Matches{% if matches_count %}<i class="cnt soft">{{ matches_count }}</i>{% endif %}</a>
+      <a class="nl" href="{% url 'visitors' %}">Visitors</a>
+      <a class="nav-me" href="{% url 'profile' %}">{% include "profile/_avatar.html" with p=my_profile size="sm" %}<span>Profile</span></a>
+      <a class="bell" href="{% url 'notifications' %}" title="Notifications">🔔<i class="js-notifbadge" {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</i></a>
+      {% if user.is_staff %}<a class="nl" href="{% url 'panel' %}">Admin{% if open_reports %}<i class="cnt">{{ open_reports }}</i>{% endif %}</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Join now</a>
+    {% endif %}
+    <button class="theme-btn" id="themeBtn" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+  </nav>
+</header>
+{% if next_todo %}<div class="reminder" id="reminder"><span>💡 Your profile is <b>{{ completeness }}%</b> complete · <a href="{% url next_todo.1 %}">{{ next_todo.0 }}</a></span><button id="remClose" aria-label="Dismiss">✕</button></div>{% endif %}
+{% if messages %}<div class="toasts">{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+{% if user.is_authenticated %}<nav class="tabbar">
+  <a href="{% url 'discover' %}"><b>🔍</b>Discover</a>
+  <a href="{% url 'likes' %}"><b>💘</b>Likes<i class="js-likesbadge" {% if not likes_pending %}hidden{% endif %}>{{ likes_pending }}</i></a><a href="{% url 'inbox' %}"><b>💬</b>Chats<i class="js-msgbadge" {% if not unread_msgs %}hidden{% endif %}>{{ unread_msgs }}</i></a>
+  <a href="{% url 'notifications' %}"><b>🔔</b>Alerts<i class="js-notifbadge" {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</i></a>
+  <a href="{% url 'profile' %}"><b>👤</b>Me</a></nav>{% endif %}
+<script src="{% static 'js/app.js' %}"></script>
+{% if user.is_authenticated %}<script src="{% static 'js/react.js' %}"></script><script src="{% static 'js/live.js' %}"></script>{% endif %}
+<script>(function(){var r=document.getElementById('reminder');if(!r)return;try{if(sessionStorage.remOff)r.remove()}catch(e){}var c=document.getElementById('remClose');if(c)c.onclick=function(){r.remove();try{sessionStorage.remOff=1}catch(e){}}})();</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,137 @@
+=====================================================================
+  MOIMINGLE - GOING LIVE (Supabase + Railway)          ~30-40 minutes
+=====================================================================
+Your local copy keeps working exactly as before (SQLite + start.bat).
+Going live only needs you to create 3 free accounts and PASTE a few values.
+
+WHERE TO PASTE EVERYTHING
+  -> Railway: your project > your service > "Variables" tab > "Raw Editor"
+     (you paste all the values there in ONE go - see PART D).
+
+---------------------------------------------------------------------
+PART A - Create the accounts
+---------------------------------------------------------------------
+  1. GitHub     https://github.com      (stores your code)
+  2. Supabase   https://supabase.com    (database + photo storage)
+  3. Railway    https://railway.com     (runs the website)
+  Also install "GitHub Desktop" from https://desktop.github.com
+
+---------------------------------------------------------------------
+PART B - Supabase  (collect 6 values, write them in Notepad as you go)
+---------------------------------------------------------------------
+  1. New project. Name: moimingle.
+     Database password: use ONLY LETTERS AND NUMBERS (no @ : / # symbols)
+     and SAVE IT.   Region: pick the one closest to Kenya in the list.
+     Wait ~2 minutes while it sets up.
+
+  2. Value 1 - SUPABASE_PROJECT_REF
+     Look at your browser address bar:
+       supabase.com/dashboard/project/abcdefghijklmnop
+     The last part (abcdefghijklmnop) is the project ref.
+     (Also under Project Settings > General > "Reference ID".)
+
+  3. Photo bucket:  left menu "Storage" > "New bucket"
+       Name: photos      Turn ON "Public bucket"      > Create.
+     Value 2 - SUPABASE_BUCKET = photos
+
+  4. Storage keys:  Storage > Settings (or "S3 Connection") > "New access key".
+     Value 3 - SUPABASE_S3_ACCESS_KEY  = the Access key ID
+     Value 4 - SUPABASE_S3_SECRET_KEY  = the Secret access key
+               (shown only ONCE - copy it right away)
+     Value 5 - SUPABASE_REGION         = the Region shown on that page
+               (for example eu-west-1)
+
+  5. Database address:  click the green "Connect" button at the top >
+     choose "Session pooler" > copy the "URI" and replace [YOUR-PASSWORD]
+     with your database password.
+     Value 6 - DATABASE_URL
+     (It must be the SESSION POOLER one, host looks like
+      aws-0-xx-xxxx.pooler.supabase.com and port 5432. The "Direct
+      connection" does not work from Railway on most plans.)
+
+---------------------------------------------------------------------
+PART C - Put your code on GitHub
+---------------------------------------------------------------------
+  1. Open GitHub Desktop and sign in.
+  2. File > "Add local repository..." > choose your moimingle folder.
+     If it says "not a Git repository", click "create a repository".
+  3. Type a summary like "MoiMingle" > "Commit to main".
+  4. Click "Publish repository" (keep "Keep this code private" ticked).
+  (The venv folder, database and your secrets are NOT uploaded - the
+   .gitignore file takes care of that.)
+
+---------------------------------------------------------------------
+PART D - Railway
+---------------------------------------------------------------------
+  1. railway.com > "New Project" > "Deploy from GitHub repo" > pick moimingle.
+     The first deploy will FAIL or crash - that's normal, it has no settings yet.
+  2. Click the service > "Settings" > "Networking" > "Generate Domain".
+     You get an address like  moimingle-production.up.railway.app
+  3. Open the "Variables" tab > "Raw Editor" > paste this and fill it in:
+
+DEBUG=0
+DJANGO_SECRET_KEY=<run make_secret_key.bat on your PC and paste the long text>
+ADMIN_PASSWORD=<choose a strong password for your admin login>
+DATABASE_URL=<Value 6>
+SUPABASE_PROJECT_REF=<Value 1>
+SUPABASE_BUCKET=photos
+SUPABASE_S3_ACCESS_KEY=<Value 3>
+SUPABASE_S3_SECRET_KEY=<Value 4>
+SUPABASE_REGION=<Value 5>
+ALLOWED_HOSTS=<your railway address, e.g. moimingle-production.up.railway.app>
+
+     Click "Update Variables" / "Deploy". Wait for the green "Success".
+     (First start creates all tables by itself.)
+  4. Open your address. Log in with
+        Admission number:  CPE/3671/25
+        Password:          the ADMIN_PASSWORD you chose
+     Finish your profile, then click "Admin" in the top bar.
+  5. Admin > Admissions > upload your CSV of real admission numbers.
+     (No sample/test numbers are loaded on the live site.)
+  6. Share the link with students - done!
+     Once you're logged in successfully you may DELETE the ADMIN_PASSWORD
+     variable in Railway (it is only used to create your admin account).
+
+---------------------------------------------------------------------
+UPDATING THE SITE LATER
+---------------------------------------------------------------------
+  Copy new files into your moimingle folder, open GitHub Desktop,
+  "Commit to main", then "Push origin". Railway redeploys by itself.
+
+---------------------------------------------------------------------
+IF SOMETHING GOES WRONG   (Railway > service > "Deployments" > View logs)
+---------------------------------------------------------------------
+  "Bad Request (400)" ........ ALLOWED_HOSTS is missing/wrong: set it to
+                               exactly your Railway address (no https://).
+  "CSRF verification failed" . same fix, then redeploy.
+  "Network is unreachable" /
+  database connection error .. you used the Direct connection. Use the
+                               SESSION POOLER URI (port 5432).
+  "password authentication
+  failed" ..................... wrong DB password inside DATABASE_URL.
+  "MaxClientsInSessionMode" .. too many database connections: keep
+                               DB_CONN_MAX_AGE unset (default 0).
+  Photos upload but don't show . bucket is not Public, or wrong
+                               SUPABASE_PROJECT_REF / SUPABASE_REGION.
+  Chat works but isn't instant  the page falls back to normal sending;
+                               hard-refresh once. Only ONE server instance
+                               should run (don't scale up) unless you add
+                               a Railway Redis and set REDIS_URL.
+
+COSTS (check the current pricing pages, they change)
+  Railway: new accounts get a free trial credit; after that the Free plan
+  makes services SLEEP when idle (the first visitor waits a few seconds,
+  and online/typing status won't be live while asleep). For an always-on
+  campus app the Hobby plan (about $5/month) is the practical choice.
+  Supabase: free plan is fine to start; read their current limits
+  (free projects may pause after a period of no activity).
+
+SAFETY NOTES
+  - Never share DATABASE_URL, the storage secret key or DJANGO_SECRET_KEY.
+  - Do NOT run seed_demo.bat against the live database.
+  - The site turns on Supabase "Row Level Security" on all tables
+    automatically so the public Supabase API can't read your data.
+
+(Optional) Want to test Supabase from your own PC before Railway?
+  Double-click make_env.bat, fill in the values, set DEBUG=1, then start.bat.
+=====================================================================

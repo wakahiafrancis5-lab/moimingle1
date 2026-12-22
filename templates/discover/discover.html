@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Discover · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap disc">
+  <div class="disc-head">
+    <div><h1>Discover <span class="script">people</span></h1><p class="muted">{{ cards|length }} Moi student{{ cards|length|pluralize }} to meet</p></div>
+    <div class="seg" id="viewSeg"><button data-v="deck" class="on">Swipe</button><button data-v="grid">Grid</button></div>
+  </div>
+  <div class="ftop">
+    <button type="button" class="fbtn" id="fToggle">⚙️ Filters{% if active %}<i class="cnt">{{ active|length }}</i>{% endif %}</button>
+    <div class="fchips">{% for label, url in active %}<a class="fchip on" href="{{ url }}">{{ label }} ✕</a>{% endfor %}{% if active %}<a class="fclear" href="{% url 'discover' %}">Clear all</a>{% endif %}</div>
+  </div>
+  <form class="fpanel glass" id="fpanel" method="get" hidden>
+    <div class="field"><label>Show me</label><div class="opts">{% for v, l in gopts %}<label class="opt"><input type="radio" name="g" value="{{ v }}" {% if f.g == v %}checked{% endif %}><span>{{ l }}</span></label>{% endfor %}</div></div>
+    <div class="cols2">
+      <div class="field"><label>Min age</label><input type="number" name="age_min" min="18" max="60" placeholder="18" value="{{ f.age_min|default:'' }}"></div>
+      <div class="field"><label>Max age</label><input type="number" name="age_max" min="18" max="60" placeholder="60" value="{{ f.age_max|default:'' }}"></div>
+    </div>
+    <div class="cols2">
+      <div class="field"><label>Course</label><select name="course"><option value="">Any course</option>{% for c in courses %}<option value="{{ c }}" {% if f.course|lower == c|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Year of study</label><select name="year"><option value="">Any year</option>{% for v, l in years %}<option value="{{ v }}" {% if f.year == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="cols2">
+      <div class="field"><label>Looking for</label><select name="looking"><option value="">Anything</option>{% for v, l in lookings %}<option value="{{ v }}" {% if f.looking == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Shared interest</label><select name="interest"><option value="">Any</option>{% for i in interests %}<option value="{{ i }}" {% if f.interest == i %}selected{% endif %}>{{ i }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="cols2">
+      <div class="field"><label>Sort by</label><select name="sort">{% for v, l in sorts %}<option value="{{ v }}" {% if f.sort == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" name="photos" value="1" {% if f.photos %}checked{% endif %}> Only people with photos</label></div>
+    </div>
+    <div class="actions"><a class="btn btn-ghost" href="{% url 'discover' %}">Reset</a><button class="btn btn-primary btn-lg">Apply filters</button></div>
+  </form>
+
+  {% if cards %}
+  <section id="deckView">
+    <div class="deck" id="deck">
+      {% for p in cards %}
+      <article class="scard" data-uid="{{ p.user_id }}" data-url="{% url 'user_profile' p.user_id %}">
+        <div class="sphoto {% if not p.cover %}nophoto{% endif %}" {% include "discover/_cover.html" %}>{% if not p.cover %}<span>{{ p.initial }}</span>{% endif %}</div>
+        <div class="stamp nope">NOPE</div><div class="stamp like">LIKE</div>
+        <div class="sinfo">
+          <h2>{{ p.first_name }}, {{ p.age }}{% if p.user.is_verified %} <span class="vbadge">✔</span>{% endif %}</h2>
+          <p>{% if p.user.course %}🎓 {{ p.user.course }}{% endif %}{% if p.year_of_study %} · {{ p.get_year_of_study_display }}{% endif %}</p>
+          {% if p.looking_for %}<span class="stag">{{ p.get_looking_for_display }}</span>{% endif %}
+          {% if p.common %}<span class="stag glow">✨ {{ p.common|length }} in common</span>{% endif %}
+          {% if p.bio %}<p class="sbio">{{ p.bio|truncatechars:90 }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+      <div class="deck-empty"><div class="big">💞</div><h3>You've seen everyone for now</h3><p class="muted">Check back soon, or try different filters. <a href="{% url 'likes' %}">See who liked you</a></p></div>
+    </div>
+    <div class="deck-btns">
+      <button class="rb skip" id="btnSkip" title="Skip">✕</button>
+      <button class="rb view" id="btnView" title="View profile">👤</button>
+      <button class="rb super" id="btnSuper" title="Super like">⭐</button>
+      <button class="rb heart" id="btnLike" title="Like">♥</button>
+    </div>
+    <p class="muted center small hint">Drag left to skip, right to like · tap a card for their profile · ⭐ super likes left today: <b id="superLeft">{{ supers_left }}</b></p>
+  </section>
+
+  <section id="gridView" hidden>
+    <div class="ggrid">
+      {% for p in cards %}
+      <a class="gcard" href="{% url 'user_profile' p.user_id %}">
+        <div class="gphoto {% if not p.cover %}nophoto{% endif %}" {% include "discover/_cover.html" %}>{% if not p.cover %}<span>{{ p.initial }}</span>{% endif %}</div>
+        <div class="ginfo"><b>{{ p.first_name }}, {{ p.age }}</b><small>{{ p.user.course|default:"Moi University" }}</small></div>
+        {% if p.common %}<span class="gbadge">✨ {{ p.common|length }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <div class="glass pad center empty-state"><div class="big">🔍</div><h3>No one matches these filters</h3><p class="muted">Loosen a filter — or ask friends to join MoiMingle!</p><a class="btn btn-primary" href="{% url 'discover' %}">Clear filters</a></div>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/discover.js' %}"></script>{% endblock %}

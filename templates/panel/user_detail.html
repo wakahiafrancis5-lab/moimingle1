@@ -1,0 +1,22 @@
+{% extends "panel/base_panel.html" %}{% block ptitle %}{{ u.username }}{% endblock %}
+{% block pbody %}
+<a href="{% url 'panel_users' %}">← All users</a>
+<div class="glass pad pbox udet">
+  <div class="uhead">{% include "profile/_avatar.html" with p=p size="lg" %}
+    <div><h1>{{ p.full_name|default:u.username }} {% if u.is_verified %}<span class="vbadge">✔</span>{% endif %}</h1>
+      <p class="muted">{{ u.username }} · {{ u.course|default:"no course" }} · joined {{ u.date_joined|date:"d M Y" }}<br>
+      {% if u.is_active %}<span class="ok">Active</span>{% else %}<span class="badx">Banned</span> — {{ u.ban_reason|default:"no reason given" }}{% endif %} ·
+      {{ matches }} match{{ matches|pluralize:"es" }} · blocked by {{ blocked_by }}</p></div></div>
+  <div class="acts">{% include "panel/_user_actions.html" %}</div>
+  <p><b>Gender:</b> {{ p.get_gender_display|default:"—" }} · <b>Age:</b> {{ p.age|default:"—" }} · <b>Looking for:</b> {{ p.get_looking_for_display|default:"—" }}</p>
+  <p><b>Bio:</b> {{ p.bio|default:"—" }}</p>
+  <p><b>Interests:</b> {{ p.interests|default:"—" }}</p>
+  {% if photos %}<div class="uphotos">{% for ph in photos %}<img src="{{ ph.image.url }}" alt="">{% endfor %}</div>{% endif %}
+</div>
+<div class="pcols">
+  <div class="glass pad pbox"><h3>Reports against ({{ against|length }})</h3>
+    {% for r in against %}<p><b>{{ r.get_reason_display }}</b> <span class="tagx">{{ r.status }}</span><br><small class="muted">by {{ r.reporter.username }} · {{ r.created_at|timesince }} ago</small>{% if r.details %}<br>“{{ r.details }}”{% endif %}</p>{% empty %}<p class="muted">None.</p>{% endfor %}</div>
+  <div class="glass pad pbox"><h3>Reports made ({{ made|length }})</h3>
+    {% for r in made %}<p><b>{{ r.get_reason_display }}</b> → {{ r.reported.username }} <span class="tagx">{{ r.status }}</span></p>{% empty %}<p class="muted">None.</p>{% endfor %}</div>
+</div>
+{% endblock %}

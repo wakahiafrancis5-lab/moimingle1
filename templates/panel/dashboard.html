@@ -1,0 +1,14 @@
+{% extends "panel/base_panel.html" %}{% block ptitle %}Dashboard{% endblock %}
+{% block pbody %}
+<h1>Dashboard</h1>
+<div class="pstats">{% for label, n, icon in stats %}<div class="pstat glass"><span>{{ icon }}</span><b>{{ n }}</b><small>{{ label }}</small></div>{% endfor %}</div>
+<div class="glass pad pbox"><h3>New students · last 14 days</h3>
+  <div class="bars">{% for d in days %}<div class="bar" title="{{ d.label }}: {{ d.n }}"><i style="height:{{ d.pct }}%"></i><small>{{ d.n }}</small><em>{{ d.label|slice:":2" }}</em></div>{% endfor %}</div></div>
+<div class="pcols">
+  <div class="glass pad pbox"><h3>Latest signups</h3>
+    <table class="ptable">{% for u in recent %}<tr><td><a href="{% url 'panel_user' u.id %}">{{ u.username }}</a></td><td>{{ u.first_name|default:"—" }}</td><td class="muted">{{ u.date_joined|timesince }} ago</td></tr>{% empty %}<tr><td class="muted">No students yet.</td></tr>{% endfor %}</table></div>
+  <div class="glass pad pbox"><h3>Open reports</h3>
+    {% for r in open_reports %}<p><b>{{ r.get_reason_display }}</b><br><small class="muted">{{ r.reporter.username }} → <a href="{% url 'panel_user' r.reported_id %}">{{ r.reported.username }}</a></small></p>{% empty %}<p class="muted">All clear 🎉</p>{% endfor %}
+    <a href="{% url 'panel_reports' %}">View all reports →</a></div>
+</div>
+{% endblock %}

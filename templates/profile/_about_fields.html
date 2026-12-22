@@ -1,0 +1,16 @@
+<div class="cols2">
+  {% include "profile/_field.html" with field=form.course %}
+  {% include "profile/_field.html" with field=form.year_of_study %}
+</div>
+{% include "profile/_radio.html" with field=form.looking_for %}
+{% include "profile/_radio.html" with field=form.interested_in %}
+<div class="field"><label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>{{ form.bio }}<div class="counter"><span id="bioCount">0</span>/400</div>{% for e in form.bio.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+<div class="field"><label>{{ form.interests.label }} <small class="muted">(pick up to 8)</small></label>
+<div class="chips">{% for c in form.interests %}<label class="chip">{{ c.tag }}<span>{{ c.choice_label }}</span></label>{% endfor %}</div>
+{% for e in form.interests.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+{% include "profile/_field.html" with field=form.ideal_date %}
+<div class="cols2">
+  {% include "profile/_field.html" with field=form.residence %}
+  {% include "profile/_field.html" with field=form.love_language %}
+</div>
+{% include "profile/_field.html" with field=form.hometown %}

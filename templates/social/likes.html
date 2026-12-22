@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Likes · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap disc">
+  <div class="disc-head"><div><h1>Your <span class="script">likes</span> 💘</h1><p class="muted">⭐ Super likes left today: <b>{{ supers_left }}</b></p></div>
+    <div class="seg"><a class="segl {% if tab == 'received' %}on{% endif %}" href="?tab=received">Liked you</a><a class="segl {% if tab == 'sent' %}on{% endif %}" href="?tab=sent">I liked</a></div></div>
+  {% if items %}
+  <div class="ggrid">
+    {% for p in items %}
+    <div class="rcard">
+      <a class="rphoto {% if not p.cover %}nophoto{% endif %}" href="{% url 'user_profile' p.user_id %}" {% if p.cover %}style="background-image:url('{{ p.cover }}')"{% endif %}>{% if not p.cover %}<span>{{ p.initial }}</span>{% endif %}
+        {% if p.sw.kind == 'super' %}<i class="sbadge">⭐ Super like</i>{% endif %}
+        <div class="ginfo"><b>{{ p.first_name }}, {{ p.age }}</b><small>{{ p.user.course|default:"Moi University" }} · {{ p.sw.updated_at|timesince }} ago</small></div></a>
+      {% if tab == 'received' %}
+      <div class="ract"><button class="rb skip sm" data-react="pass" data-uid="{{ p.user_id }}" data-remove=".rcard" title="Pass">✕</button><button class="rb heart sm" data-react="like" data-uid="{{ p.user_id }}" data-remove=".rcard" title="Like back">♥</button></div>
+      {% else %}
+      <div class="ract"><span class="wait">{% if p.matched %}💞 Matched{% else %}💭 Waiting…{% endif %}</span></div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="glass pad center empty-state"><div class="big">{% if tab == 'received' %}💘{% else %}🌱{% endif %}</div>
+    <h3>{% if tab == 'received' %}No new likes yet{% else %}You haven't liked anyone yet{% endif %}</h3>
+    <p class="muted">{% if tab == 'received' %}Complete your profile and add photos to get noticed.{% else %}Head to Discover and start swiping.{% endif %}</p>
+    <a class="btn btn-primary" href="{% url 'discover' %}">Go to Discover</a></div>
+  {% endif %}
+</main>
+{% endblock %}

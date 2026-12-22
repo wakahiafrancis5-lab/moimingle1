@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Visitors · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap disc">
+  <div class="disc-head"><div><h1>Who viewed <span class="script">you</span> 👀</h1><p class="muted">People who checked out your profile</p></div></div>
+  {% if views %}
+  <div class="ggrid">
+    {% for v in views %}{% with p=v.p %}
+    <a class="gcard" href="{% url 'user_profile' p.user_id %}">
+      <div class="gphoto {% if not v.cover %}nophoto{% endif %}" {% if v.cover %}style="background-image:url('{{ v.cover }}')"{% endif %}>{% if not v.cover %}<span>{{ p.initial }}</span>{% endif %}</div>
+      <div class="ginfo"><b>{{ p.first_name }}, {{ p.age }}</b><small>{{ v.last_viewed|timesince }} ago{% if v.count > 1 %} · {{ v.count }}×{% endif %}</small></div>
+    </a>
+    {% endwith %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="glass pad center empty-state"><div class="big">👀</div><h3>No visitors yet</h3><p class="muted">A complete profile with photos gets noticed faster.</p><a class="btn btn-primary" href="{% url 'profile' %}">Improve my profile</a></div>
+  {% endif %}
+</main>
+{% endblock %}

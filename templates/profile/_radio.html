@@ -1,0 +1,3 @@
+<div class="field"><label>{{ field.label }}</label>
+<div class="opts">{% for r in field %}<label class="opt">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+{% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>

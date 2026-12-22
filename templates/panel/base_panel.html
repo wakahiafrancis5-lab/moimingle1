@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{% block ptitle %}Admin{% endblock %} · MoiMingle Admin{% endblock %}
+{% block content %}
+<div class="panel">
+  <aside class="pside glass">
+    <h3>🛠 Admin panel</h3>
+    <a class="{% if pnav == 'dash' %}on{% endif %}" href="{% url 'panel' %}">📊 Dashboard</a>
+    <a class="{% if pnav == 'adm' %}on{% endif %}" href="{% url 'panel_admissions' %}">📋 Admissions</a>
+    <a class="{% if pnav == 'users' %}on{% endif %}" href="{% url 'panel_users' %}">👥 Users</a>
+    <a class="{% if pnav == 'rep' %}on{% endif %}" href="{% url 'panel_reports' %}">🚩 Reports{% if open_reports %}<i class="cnt">{{ open_reports }}</i>{% endif %}</a>
+    <hr>
+    <a href="{% url 'discover' %}">← Back to site</a>
+    <a class="muted" href="/admin/">Advanced (Django admin)</a>
+  </aside>
+  <section class="pmain">{% block pbody %}{% endblock %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "panel/base_panel.html" %}{% block ptitle %}Users{% endblock %}
+{% block pbody %}
+<h1>Users</h1>
+<form class="psearch" method="get"><input name="q" value="{{ q }}" placeholder="Search admission, name or course…">
+  <select name="s">    <option value="">All</option><option value="active" {% if s == 'active' %}selected{% endif %}>Active</option><option value="banned" {% if s == 'banned' %}selected{% endif %}>Banned</option>
+    <option value="verified" {% if s == 'verified' %}selected{% endif %}>Verified</option><option value="staff" {% if s == 'staff' %}selected{% endif %}>Admins</option>
+    <option value="reported" {% if s == 'reported' %}selected{% endif %}>Has reports</option><option value="demo" {% if s == 'demo' %}selected{% endif %}>Demo profiles</option></select>
+  <button class="btn btn-primary btn-sm">Search</button></form>
+<div class="glass tablewrap"><table class="ptable">
+  <tr><th>Student</th><th>Course</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+  {% for u in page %}<tr class="{% if not u.is_active %}banned{% endif %}">
+    <td><a href="{% url 'panel_user' u.id %}"><b>{{ u.profile.full_name|default:u.username }}</b></a>{% if u.is_verified %} <span class="vbadge">✔</span>{% endif %}{% if u.is_staff %} <span class="tagx">admin</span>{% endif %}<br><small class="muted">{{ u.username }}</small></td>
+    <td>{{ u.course|default:"—" }}</td><td class="muted">{{ u.date_joined|date:"d M Y" }}</td>
+    <td>{% if u.is_active %}<span class="ok">Active</span>{% else %}<span class="badx">Banned</span>{% endif %}{% if u.nreports %} <span class="tagx red">{{ u.nreports }} 🚩</span>{% endif %}</td>
+    <td class="acts">
+      {% include "panel/_user_actions.html" %}
+    </td></tr>
+  {% empty %}<tr><td colspan="5" class="muted center">No users found.</td></tr>{% endfor %}
+</table></div>
+{% include "panel/_pager.html" %}
+{% endblock %}

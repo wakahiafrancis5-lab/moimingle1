@@ -1,0 +1,43 @@
+{% extends "panel/base_panel.html" %}{% block ptitle %}Admissions{% endblock %}
+{% block pbody %}
+<h1>Admission numbers <small class="muted">({{ total }})</small></h1>
+{% if result %}
+<div class="glass pad pbox result">
+  <h3>Import finished ✅</h3>
+  <div class="pstats small">
+    <div class="pstat"><b>{{ result.added }}</b><small>added</small></div>
+    <div class="pstat"><b>{{ result.updated }}</b><small>updated</small></div>
+    <div class="pstat"><b>{{ result.unchanged }}</b><small>already there</small></div>
+    <div class="pstat"><b>{{ result.dupes }}</b><small>duplicates in file</small></div>
+    <div class="pstat {% if result.invalid_count %}bad{% endif %}"><b>{{ result.invalid_count }}</b><small>skipped (invalid)</small></div>
+  </div>
+  {% if result.invalid %}<p class="muted small">Skipped rows (admission numbers need a "/", like CPE/3671/25): {% for i in result.invalid %}row {{ i.row }} “{{ i.value }}”{% if not forloop.last %}, {% endif %}{% endfor %}{% if result.invalid_count > result.invalid|length %} …{% endif %}</p>{% endif %}
+</div>
+{% endif %}
+<div class="pcols">
+  <form class="glass pad pbox" method="post" action="{% url 'panel_upload' %}" enctype="multipart/form-data">{% csrf_token %}
+    <h3>📤 Upload a CSV</h3>
+    <p class="muted small">Columns: <code>admission_number, full_name, course</code> (name and course optional). Upload as many batches as you like — new students every year are simply added. In Excel: <i>Save As → CSV UTF-8</i>. <a href="{% url 'panel_template' %}">Download template</a></p>
+    <input type="file" name="file" accept=".csv,text/csv,.txt" required>
+    <label class="chk"><input type="checkbox" name="update" value="1" checked> Update names/courses of numbers that already exist</label>
+    <button class="btn btn-primary">Upload &amp; import</button>
+  </form>
+  <form class="glass pad pbox" method="post" action="{% url 'panel_add' %}">{% csrf_token %}
+    <h3>➕ Add one</h3>
+    <div class="field"><input name="admission_number" placeholder="CPE/3671/25" required></div>
+    <div class="cols2"><div class="field"><input name="full_name" placeholder="Full name (optional)"></div><div class="field"><input name="course" placeholder="Course (optional)"></div></div>
+    <button class="btn btn-primary btn-sm">Add</button>
+    <button class="btn btn-ghost btn-sm" formaction="{% url 'panel_remove_samples' %}" formnovalidate onclick="return confirm('Delete the 20 sample test admission numbers (only the ones nobody registered with)?')">🧹 Remove sample test numbers</button>
+  </form>
+</div>
+<form class="psearch" method="get"><input name="q" value="{{ q }}" placeholder="Search admission, name or course…">
+  <select name="s"><option value="">All</option><option value="reg" {% if s == 'reg' %}selected{% endif %}>Registered</option><option value="open" {% if s == 'open' %}selected{% endif %}>Not joined yet</option></select><button class="btn btn-primary btn-sm">Search</button></form>
+<div class="glass tablewrap"><table class="ptable">
+  <tr><th>Admission</th><th>Name</th><th>Course</th><th>Status</th><th></th></tr>
+  {% for r in page %}<tr><td><b>{{ r.admission_number }}</b>{% if r.is_admin %} <span class="tagx">admin</span>{% endif %}</td><td>{{ r.full_name|default:"—" }}</td><td>{{ r.course|default:"—" }}</td>
+    <td>{% if r.registered %}<span class="ok">Registered</span>{% else %}<span class="muted">Not yet</span>{% endif %}</td>
+    <td>{% if not r.registered and not r.is_admin %}<form method="post" action="{% url 'panel_delete' r.pk %}" onsubmit="return confirm('Delete {{ r.admission_number }}?')">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="mini2" title="Delete">🗑</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted center">No records found.</td></tr>{% endfor %}
+</table></div>
+{% include "panel/_pager.html" %}
+{% endblock %}

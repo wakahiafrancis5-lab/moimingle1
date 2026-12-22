@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My profile · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap wide">
+  <div class="pv glass">
+    <div class="pv-gallery">
+      {% if photos %}
+        <img id="bigPhoto" class="pv-main" src="{{ p.primary_photo.image.url }}" alt="">
+        {% if photos|length > 1 %}<div class="pv-thumbs">{% for ph in photos %}<img src="{{ ph.image.url }}" alt="" data-full="{{ ph.image.url }}">{% endfor %}</div>{% endif %}
+      {% else %}
+        <div class="pv-main empty"><span>{{ p.initial }}</span><a class="btn btn-primary btn-sm" href="{% url 'profile_photos' %}">Add photos</a></div>
+      {% endif %}
+    </div>
+    <div class="pv-info">
+      <p class="muted small">This is how others see you</p>
+      <h1>{{ p.first_name }}{% if p.age %}, <span class="script">{{ p.age }}</span>{% endif %}{% if user.is_verified %} <span class="vbadge">✔</span>{% endif %}</h1>
+      <p class="muted">{% if user.course %}🎓 {{ user.course }}{% endif %}{% if p.year_of_study %} · {{ p.get_year_of_study_display }}{% endif %}{% if p.residence and p.residence != 'hidden' %} · 📍 {{ p.get_residence_display }}{% endif %}{% if p.hometown %} · 🏡 {{ p.hometown }}{% endif %}</p>
+      {% if p.looking_for %}<span class="tag">{{ p.get_looking_for_display }}</span>{% endif %}
+      {% if p.bio %}<p class="bio">{{ p.bio }}</p>{% else %}<p class="muted"><i>No bio yet — <a href="{% url 'profile_edit' %}">write one</a></i></p>{% endif %}
+      {% if p.interest_list %}<div class="chips ro">{% for i in p.interest_list %}<span class="chip on">{{ i }}</span>{% endfor %}</div>{% endif %}
+      {% if p.ideal_date %}<div class="quote"><small>My ideal campus date</small>{{ p.ideal_date }}</div>{% endif %}
+      {% if p.love_language %}<p class="muted small">💗 Love language: {{ p.get_love_language_display }}</p>{% endif %}
+      <div class="actions left"><a class="btn btn-primary" href="{% url 'profile_edit' %}">Edit profile</a><a class="btn btn-ghost" href="{% url 'profile_photos' %}">Manage photos</a><a class="btn btn-ghost" href="{% url 'account' %}">Account &amp; safety</a></div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/profile.js' %}"></script>{% endblock %}

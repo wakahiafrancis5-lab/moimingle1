@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Notifications · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap wide">
+  <div class="glass pad">
+    <div class="nhead">
+      <h1>Notifications 🔔</h1>
+      <div class="nact">
+        <button class="btn btn-ghost btn-sm" id="enableDesk" hidden>🔔 Desktop alerts</button>
+        {% if items %}<form method="post" action="{% url 'notifications_clear' %}" onsubmit="return confirm('Clear all notifications?')">{% csrf_token %}<button class="btn btn-ghost btn-sm">Clear all</button></form>{% endif %}
+      </div>
+    </div>
+    <div class="ntabs"><a class="{% if k == 'all' %}on{% endif %}" href="?k=all">All</a><a class="{% if k == 'likes' %}on{% endif %}" href="?k=likes">💘 Likes &amp; matches</a><a class="{% if k == 'views' %}on{% endif %}" href="?k=views">👀 Profile views</a></div>
+    <ul class="notes" id="notes" data-tab="{{ k }}">
+      {% for n in items %}
+      {% ifchanged n.group %}<li class="ngroup">{{ n.group }}</li>{% endifchanged %}
+      <li class="{% if n.created_at and not n.is_read %}new{% endif %}">
+        <a href="{{ n.url|default:'#' }}">
+          {% if n.cover %}<img class="avatar md" src="{{ n.cover }}" alt="">{% else %}<div class="avatar md ph">{{ n.initial }}</div>{% endif %}
+          <div class="ntext"><span>{% if n.kind == 'view' %}👀{% elif n.kind == 'like' %}💘{% elif n.kind == 'match' %}🎉{% elif n.kind == 'message' %}💬{% else %}🔔{% endif %} {{ n.text }}</span><small class="muted">{{ n.created_at|timesince }} ago</small></div>
+          {% if not n.is_read %}<i class="dot"></i>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="center empty-state" id="nempty" {% if items %}hidden{% endif %}><div class="big">🔔</div><p class="muted">Nothing here yet. When someone views, likes or matches with you, it shows up instantly.</p></div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/notify.js' %}"></script>{% endblock %}

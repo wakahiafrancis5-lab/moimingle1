@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Report · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap"><div class="glass pad">
+  <h1>Report {{ p.first_name }} 🚩</h1>
+  <p class="muted">Reports are private. Our admins review every one.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "profile/_radio.html" with field=form.reason %}
+    {% include "profile/_field.html" with field=form.details %}
+    <label class="chk"><input type="checkbox" name="block" value="on" {% if form.block.value %}checked{% endif %}> {{ form.block.label }}</label>
+    <div class="actions"><a class="btn btn-ghost" href="{% url 'user_profile' o.id %}">Cancel</a><button class="btn btn-primary btn-lg">Send report</button></div>
+  </form>
+</div></main>
+{% endblock %}

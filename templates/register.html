@@ -1,0 +1,19 @@
+{% extends "auth_base.html" %}{% load static %}
+{% block title %}Join · MoiMingle{% endblock %}
+{% block photo %}{% static 'img/couple1.jpg' %}{% endblock %}
+{% block quote %}Let's verify you{% endblock %}
+{% block quote_sub %}Only Moi University students can join.{% endblock %}
+{% block card %}
+<div class="stepper"><span class="on">1 Verify</span><span>2 Confirmed</span><span>3 Password</span></div>
+<h1>Are you a Moi student?</h1>
+<p class="muted">Enter your admission number and course so we can confirm you're a student.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% for f in form %}
+    <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+      {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  {% endfor %}
+  <datalist id="courses"><option value="Computer Engineering"><option value="Information Technology"><option value="Computer Science"><option value="Medicine and Surgery"><option value="Nursing"><option value="Law"><option value="Commerce"><option value="Education Arts"><option value="Education Science"><option value="Agribusiness"><option value="Journalism"><option value="Sociology"></datalist>
+  <button class="btn btn-primary btn-block btn-lg">Verify me ♥</button>
+</form>
+<p class="muted center">Already a member? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

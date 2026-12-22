@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ p.first_name }} · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap wide">
+  <a class="back" href="{% url 'discover' %}">← Back to Discover</a>
+  <div class="pv glass">
+    <div class="pv-gallery">
+      {% if photos %}
+        <img id="bigPhoto" class="pv-main" src="{{ photos.0.image.url }}" alt="">
+        {% if photos|length > 1 %}<div class="pv-thumbs">{% for ph in photos %}<img src="{{ ph.image.url }}" alt="" data-full="{{ ph.image.url }}">{% endfor %}</div>{% endif %}
+      {% else %}
+        <div class="pv-main empty"><span>{{ p.initial }}</span></div>
+      {% endif %}
+    </div>
+    <div class="pv-info">
+      <div class="vibe"><div class="ring sm" style="--p:{{ score }}"><span>{{ score }}%</span></div><small class="muted">vibe match</small></div>
+      <h1>{{ p.first_name }}, <span class="script">{{ p.age }}</span>{% if p.user.is_verified %} <span class="vbadge" title="Verified by MoiMingle admins">✔</span>{% endif %}</h1>
+      <p class="muted">{% if p.user.course %}🎓 {{ p.user.course }}{% endif %}{% if p.year_of_study %} · {{ p.get_year_of_study_display }}{% endif %}{% if p.residence and p.residence != 'hidden' %} · 📍 {{ p.get_residence_display }}{% endif %}{% if p.hometown %} · 🏡 {{ p.hometown }}{% endif %}</p>
+      {% if p.looking_for %}<span class="tag">{{ p.get_looking_for_display }}</span>{% endif %}
+      {% if p.bio %}<p class="bio">{{ p.bio }}</p>{% endif %}
+      {% if p.interest_list %}<div class="chips ro">{% for i in p.interest_list %}{% if i in common %}<span class="chip on">✨ {{ i }}</span>{% else %}<span class="chip dim">{{ i }}</span>{% endif %}{% endfor %}</div>
+        {% if common %}<p class="small muted">✨ You both love: {{ common|join:", " }}</p>{% endif %}{% endif %}
+      {% if p.ideal_date %}<div class="quote"><small>Their ideal campus date</small>{{ p.ideal_date }}</div>{% endif %}
+      {% if p.love_language %}<p class="muted small">💗 Love language: {{ p.get_love_language_display }}</p>{% endif %}
+      {% if st.they_liked and not st.matched %}<div class="likedyou">{% if st.they_super %}⭐ {{ p.first_name }} super-liked you!{% else %}💘 {{ p.first_name }} liked you!{% endif %} Like back to match.</div>{% endif %}
+      <div class="actions left">
+        {% if st.matched %}
+          <span class="matched-pill">💞 You matched!</span>
+          <a class="btn btn-primary" href="{% url 'chat' p.user_id %}">💬 Message</a>
+          <form method="post" action="{% url 'unmatch' p.user_id %}" onsubmit="return confirm('Unmatch {{ p.first_name }}?')">{% csrf_token %}<button class="btn btn-ghost">Unmatch</button></form>
+        {% elif st.my == 'like' %}
+          <button class="btn btn-primary btn-lg" disabled>♥ Liked</button>
+          <button class="btn btn-ghost btn-lg" data-react="super" data-uid="{{ p.user_id }}" data-done="⭐ Super-liked">⭐ Super like ({{ supers_left }} left)</button>
+        {% elif st.my == 'super' %}
+          <button class="btn btn-primary btn-lg" disabled>⭐ Super-liked</button>
+        {% else %}
+          <button class="btn btn-primary btn-lg" data-react="like" data-uid="{{ p.user_id }}" data-done="♥ Liked">♥ Like</button>
+          <button class="btn btn-ghost btn-lg" data-react="super" data-uid="{{ p.user_id }}" data-done="⭐ Super-liked">⭐ Super like ({{ supers_left }} left)</button>
+          {% if not st.my %}<button class="btn btn-ghost btn-lg" data-react="pass" data-uid="{{ p.user_id }}" data-done="Passed ✕">✕ Pass</button>{% endif %}
+        {% endif %}
+      </div>
+      <div class="safe-links"><a href="{% url 'report' p.user_id %}">🚩 Report</a>
+        <form method="post" action="{% url 'block' p.user_id %}" onsubmit="return confirm('Block {{ p.first_name }}? You will no longer see each other.')">{% csrf_token %}<button>🚫 Block</button></form></div>
+      <p class="muted small">{{ p.first_name }} was notified that you viewed their profile 👀</p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/profile.js' %}"></script><script src="{% static 'js/discover.js' %}"></script>{% endblock %}

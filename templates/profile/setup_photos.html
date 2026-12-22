@@ -1,0 +1,9 @@
+{% extends "profile/wizard_base.html" %}
+{% block title %}Photos · MoiMingle{% endblock %}
+{% block step %}
+<h1>Add your best photos 📸</h1>
+<p class="muted">Clear, smiling photos work best. You can add them later, but we'll keep gently reminding you 😉</p>
+{% include "profile/_photos_manager.html" %}
+<div class="actions"><a class="btn btn-ghost" href="{% url 'home' %}">I'll do it later</a><a class="btn btn-primary btn-lg" href="{% url 'home' %}">Finish ♥</a></div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/profile.js' %}"></script>{% endblock %}

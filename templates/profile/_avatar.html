@@ -1,0 +1,1 @@
+{% with ph=p.primary_photo %}{% if ph %}<img class="avatar {{ size }}" src="{{ ph.image.url }}" alt="">{% else %}<div class="avatar {{ size }} ph">{{ p.initial }}</div>{% endif %}{% endwith %}

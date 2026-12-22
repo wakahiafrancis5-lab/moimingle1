@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · MoiMingle{% endblock %}
+{% block content %}
+<main class="wrap wide"><div class="glass pad">
+  <h1>Edit profile</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    <h3 class="sec">The basics</h3>{% include "profile/_basics_fields.html" %}
+    <h3 class="sec">About you</h3>{% include "profile/_about_fields.html" %}
+    <div class="actions"><a class="btn btn-ghost" href="{% url 'profile' %}">Cancel</a><button class="btn btn-primary btn-lg">Save changes</button></div>
+  </form>
+</div></main>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/profile.js' %}"></script>{% endblock %}

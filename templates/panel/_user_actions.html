@@ -1,0 +1,10 @@
+<form method="post" action="{% url 'panel_user_action' u.id %}" class="inl">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if u.is_verified %}<button name="action" value="unverify" class="mini2" title="Remove verified badge">✔̶</button>{% else %}<button name="action" value="verify" class="mini2" title="Verify (badge)">✔</button>{% endif %}
+  {% if request.user.is_superuser and u != request.user %}{% if u.is_staff %}<button name="action" value="remove_staff" class="mini2" title="Remove admin" onclick="return confirm('Remove admin rights?')">⬇</button>{% else %}<button name="action" value="make_staff" class="mini2" title="Make admin" onclick="return confirm('Make {{ u.username }} an admin?')">⬆</button>{% endif %}{% endif %}
+  {% if not u.is_active %}<button name="action" value="unban" class="btn btn-ghost btn-sm">Restore</button>{% endif %}
+</form>
+{% if u.is_active and not u.is_superuser and u != request.user %}
+<details class="bandet"><summary>⛔ Ban</summary>
+  <form method="post" action="{% url 'panel_user_action' u.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="ban">
+    <input name="reason" placeholder="Reason (shown only to admins)" required><button class="btn btn-primary btn-sm">Ban {{ u.username }}</button></form></details>
+{% endif %}

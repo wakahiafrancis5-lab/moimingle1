@@ -1,0 +1,21 @@
+{% extends "panel/base_panel.html" %}{% block ptitle %}Reports{% endblock %}
+{% block pbody %}
+<h1>Reports 🚩</h1>
+<div class="ntabs"><a class="{% if s == 'open' %}on{% endif %}" href="?s=open">Open</a><a class="{% if s == 'resolved' %}on{% endif %}" href="?s=resolved">Resolved</a><a class="{% if s == 'dismissed' %}on{% endif %}" href="?s=dismissed">Dismissed</a><a class="{% if s == 'all' %}on{% endif %}" href="?s=all">All</a></div>
+{% for r in items %}
+<div class="glass pad pbox rep {% if r.reason == 'underage' %}urgent{% endif %}">
+  <div class="rhead"><b>{{ r.get_reason_display }}</b> {% if r.reason == 'underage' %}<span class="tagx red">priority</span>{% endif %}<span class="tagx">{{ r.status }}</span>
+    {% if r.open_against >= 3 %}<span class="tagx red">{{ r.open_against }} open reports on this user</span>{% endif %}<small class="muted">{{ r.created_at|timesince }} ago</small></div>
+  <p class="muted small">Reported: <a href="{% url 'panel_user' r.reported_id %}"><b>{{ r.reported.username }}</b></a>{% if not r.reported.is_active %} <span class="badx">banned</span>{% endif %} · by <a href="{% url 'panel_user' r.reporter_id %}">{{ r.reporter.username }}</a></p>
+  {% if r.details %}<p class="quote">{{ r.details }}</p>{% endif %}
+  {% if r.status == 'open' %}
+  <form method="post" action="{% url 'panel_report_action' r.pk %}" class="ract2">{% csrf_token %}
+    <input name="note" placeholder="Note (optional)">
+    <button name="action" value="dismiss" class="btn btn-ghost btn-sm">Dismiss</button>
+    <button name="action" value="resolve" class="btn btn-ghost btn-sm">Resolve (no ban)</button>
+    {% if r.reported.is_active and not r.reported.is_superuser %}<button name="action" value="ban" class="btn btn-primary btn-sm" onclick="return confirm('Ban {{ r.reported.username }}?')">⛔ Ban user</button>{% endif %}
+  </form>
+  {% else %}<p class="muted small">{{ r.status|title }} by {{ r.handled_by.username|default:"—" }}{% if r.admin_note %} · “{{ r.admin_note }}”{% endif %}</p>{% endif %}
+</div>
+{% empty %}<div class="glass pad center empty-state"><div class="big">🎉</div><p class="muted">No reports here.</p></div>{% endfor %}
+{% endblock %}

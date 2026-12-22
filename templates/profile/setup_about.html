@@ -1,0 +1,11 @@
+{% extends "profile/wizard_base.html" %}
+{% block title %}About you · MoiMingle{% endblock %}
+{% block step %}
+<h1>Tell us about you</h1>
+<p class="muted">All optional — but the more you share, the better your matches. You can skip and fill this in later.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "profile/_about_fields.html" %}
+  <div class="actions"><a class="btn btn-ghost" href="{% url 'profile_setup_photos' %}">Skip for now</a><button class="btn btn-primary btn-lg">Save &amp; continue →</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% load static %}{% static 'js/profile.js' %}"></script>{% endblock %}

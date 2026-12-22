@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load static %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="pill">💘 Exclusively for Moi University students</span>
+    <h1>Find your <span class="script">person</span> on campus.</h1>
+    <p>MoiMingle is the dating space made only for Moi University. Every member is a verified student, so you meet real people from your own campus — study dates, coffee runs and maybe something more.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary btn-lg" href="{% url 'register' %}">Create my account ♥</a>
+      <a class="btn btn-ghost btn-lg" href="{% url 'login' %}">I already have one</a>
+    </div>
+    <div class="trust"><span>✔ Student-verified</span><span>✔ Real-time chat</span><span>✔ Safe &amp; private</span></div>
+  </div>
+  <div class="hero-art">
+    <div class="blob"></div>
+    <img class="photo photo-main" src="{% static 'img/couple1.jpg' %}" alt="A couple sharing a sunset on a campus rooftop">
+    <img class="photo photo-side" src="{% static 'img/couple2.jpg' %}" alt="A couple on a campus bench">
+    <div class="float-card fc1">💞 <b>It's a match!</b></div>
+    <div class="float-card fc2">👀 Someone viewed your profile</div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">How <span class="script">MoiMingle</span> works</h2>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><h3>Verify you're a student</h3><p>Enter your admission number and course. We check it against the official student list.</p></div>
+    <div class="step"><div class="step-n">2</div><h3>Set up your profile</h3><p>Add your name, age and gender. Photos, interests and the rest can come later.</p></div>
+    <div class="step"><div class="step-n">3</div><h3>Discover &amp; mingle</h3><p>Browse students, like profiles, get matches and start chatting in real time.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Made for <span class="script">love</span> on campus</h2>
+  <div class="features">
+    <div class="feature">🔍<h3>Discover</h3><p>Swipe through verified Moi students.</p></div>
+    <div class="feature">👀<h3>Profile views</h3><p>Know who is curious about you.</p></div>
+    <div class="feature">💘<h3>Likes &amp; matches</h3><p>Like back and unlock the chat.</p></div>
+    <div class="feature">💬<h3>Live chat</h3><p>Instant messages, typing and read receipts.</p></div>
+    <div class="feature">🔔<h3>Notifications</h3><p>Real-time alerts for likes and matches.</p></div>
+    <div class="feature">🛡️<h3>Safety first</h3><p>Block, report and 18+ only.</p></div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>Your next great story could start with a hello.</h2>
+  <a class="btn btn-light btn-lg" href="{% url 'register' %}">Join MoiMingle</a>
+</section>
+<footer class="footer">Made with ♥ for Moi University · MoiMingle · <a href="{% url 'guidelines' %}">Community guidelines</a> · 18+ only</footer>
+{% endblock %}
